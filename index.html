@@ -1,0 +1,2653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maux OS — O Sistema Operacional de IA da Mainu Fragrâncias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   RESET & BASE
+   ============================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-primary: #1a1410;
+  --bg-secondary: #15110d;
+  --bg-card: rgba(245,236,215,0.03);
+  --bg-card-hover: rgba(245,236,215,0.06);
+  --glass: rgba(245,236,215,0.05);
+  --glass-border: rgba(245,236,215,0.08);
+  --terracota: #C4622D;
+  --terracota-glow: rgba(196,98,45,0.3);
+  --verde-cerrado: #4A6741;
+  --verde-cerrado-glow: rgba(74,103,65,0.3);
+  --creme: #F5ECD7;
+  --caramelo: #A0714F;
+  --off-white: #FAF7F2;
+  --accent-rose: #D4856A;
+  --text-primary: #F5ECD7;
+  --text-secondary: #b8a88e;
+  --text-muted: #8a7a66;
+  --gradient-terracota: linear-gradient(135deg, #C4622D, #D4856A);
+  --gradient-verde: linear-gradient(135deg, #4A6741, #6B8F5E);
+  --gradient-caramelo: linear-gradient(135deg, #A0714F, #C4622D);
+  --gradient-warm: linear-gradient(135deg, #C4622D, #A0714F);
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --radius: 16px;
+  --radius-sm: 8px;
+  --radius-lg: 24px;
+  --shadow-lg: 0 25px 50px -12px rgba(0,0,0,0.5);
+  --shadow-glow-terracota: 0 0 40px rgba(196,98,45,0.15);
+  --shadow-glow-verde: 0 0 40px rgba(74,103,65,0.15);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: rgba(26,20,16,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  transition: all 0.3s ease;
+}
+
+nav.scrolled {
+  background: rgba(26,20,16,0.95);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+}
+
+.nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.nav-logo .logo-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--gradient-terracota);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
+.nav-links {
+  display: flex;
+  gap: 0.25rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--text-primary);
+  background: var(--glass);
+}
+
+.nav-links a.active {
+  color: var(--terracota);
+  background: rgba(196,98,45,0.1);
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.hamburger span {
+  width: 24px;
+  height: 2px;
+  background: var(--text-primary);
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: rgba(26,20,16,0.98);
+    padding: 1rem;
+    border-bottom: 1px solid var(--glass-border);
+  }
+}
+
+/* ============================================
+   SECTIONS COMMON
+   ============================================ */
+section {
+  padding: 6rem 2rem;
+  position: relative;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.35rem 1rem;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.5rem;
+  background: rgba(196,98,45,0.1);
+  color: var(--terracota);
+  border: 1px solid rgba(196,98,45,0.2);
+}
+
+.section-badge.verde {
+  background: rgba(74,103,65,0.1);
+  color: var(--verde-cerrado);
+  border-color: rgba(74,103,65,0.2);
+}
+
+.section-badge.caramelo {
+  background: rgba(160,113,79,0.1);
+  color: var(--caramelo);
+  border-color: rgba(160,113,79,0.2);
+}
+
+.section-badge.rose {
+  background: rgba(212,133,106,0.1);
+  color: var(--accent-rose);
+  border-color: rgba(212,133,106,0.2);
+}
+
+.section-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+
+.section-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  max-width: 650px;
+  line-height: 1.7;
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-in-left {
+  opacity: 0;
+  transform: translateX(-40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-in-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.fade-in-right {
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-in-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.scale-in {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.scale-in.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(196,98,45,0.2); }
+  50% { box-shadow: 0 0 40px rgba(196,98,45,0.4); }
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes scent-drift {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+  25% { transform: translateY(-15px) rotate(5deg); opacity: 0.3; }
+  50% { transform: translateY(-25px) rotate(-3deg); opacity: 0.1; }
+  75% { transform: translateY(-35px) rotate(2deg); opacity: 0; }
+}
+
+/* ============================================
+   HERO SECTION
+   ============================================ */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding-top: 64px;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at 30% 20%, rgba(196,98,45,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 70% 60%, rgba(74,103,65,0.06) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 80%, rgba(160,113,79,0.05) 0%, transparent 50%);
+  animation: gradient-shift 15s ease infinite;
+  background-size: 200% 200%;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(245,236,215,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245,236,215,0.02) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.4;
+  animation: float 8s ease-in-out infinite;
+}
+
+.hero-orb-1 {
+  width: 400px;
+  height: 400px;
+  background: var(--terracota);
+  top: 10%;
+  left: 15%;
+  opacity: 0.08;
+}
+
+.hero-orb-2 {
+  width: 300px;
+  height: 300px;
+  background: var(--verde-cerrado);
+  bottom: 20%;
+  right: 10%;
+  opacity: 0.06;
+  animation-delay: -3s;
+}
+
+.hero-orb-3 {
+  width: 200px;
+  height: 200px;
+  background: var(--caramelo);
+  top: 50%;
+  right: 30%;
+  opacity: 0.05;
+  animation-delay: -5s;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  padding: 2rem;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.5rem 1.25rem;
+  border-radius: 100px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  background: rgba(74,103,65,0.1);
+  color: #6B8F5E;
+  border: 1px solid rgba(74,103,65,0.25);
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.hero-badge .dot {
+  width: 8px;
+  height: 8px;
+  background: #6B8F5E;
+  border-radius: 50%;
+  animation: blink 2s ease-in-out infinite;
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  margin-bottom: 1.5rem;
+}
+
+.hero-title .highlight {
+  background: var(--gradient-terracota);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-tagline {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--text-secondary);
+  margin-bottom: 3rem;
+  line-height: 1.7;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-quote {
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--caramelo);
+  margin-bottom: 2.5rem;
+  opacity: 0.9;
+}
+
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+
+.hero-stat {
+  text-align: center;
+}
+
+.hero-stat-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  background: var(--gradient-terracota);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.2;
+}
+
+.hero-stat-value.verde {
+  background: var(--gradient-verde);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-stat-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 0.25rem;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 0.85rem 2rem;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--gradient-terracota);
+  color: white;
+  box-shadow: 0 4px 15px rgba(196,98,45,0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(196,98,45,0.4);
+}
+
+.btn-secondary {
+  background: var(--glass);
+  color: var(--text-primary);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(245,236,215,0.15);
+  transform: translateY(-2px);
+}
+
+/* ============================================
+   PROBLEMS SECTION
+   ============================================ */
+#problemas {
+  background: var(--bg-secondary);
+}
+
+.problems-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-top: 3rem;
+}
+
+.problem-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.problem-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-warm);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.problem-card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(196,98,45,0.2);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+.problem-card:hover::before {
+  opacity: 1;
+}
+
+.problem-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(196,98,45,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 1rem;
+}
+
+.problem-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.problem-card p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ============================================
+   SOLUTION SECTION
+   ============================================ */
+#solucao {
+  position: relative;
+}
+
+.solution-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  margin-top: 3rem;
+}
+
+@media (max-width: 900px) {
+  .solution-grid { grid-template-columns: 1fr; }
+}
+
+.solution-text h3 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.solution-text p {
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+  line-height: 1.7;
+}
+
+.solution-features {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.solution-feature {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  transition: all 0.3s;
+}
+
+.solution-feature:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(196,98,45,0.2);
+}
+
+.solution-feature-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.solution-feature-icon.terracota { background: rgba(196,98,45,0.15); }
+.solution-feature-icon.verde { background: rgba(74,103,65,0.15); }
+.solution-feature-icon.caramelo { background: rgba(160,113,79,0.15); }
+
+.solution-feature h4 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.solution-feature p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0;
+}
+
+/* Solution Diagram */
+.solution-diagram {
+  position: relative;
+  padding: 2rem;
+}
+
+.diagram-wrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  position: relative;
+  backdrop-filter: blur(10px);
+}
+
+.diagram-center {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--gradient-terracota);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 2rem;
+  box-shadow: 0 0 60px rgba(196,98,45,0.3);
+  position: relative;
+  z-index: 2;
+}
+
+.diagram-center span:first-child {
+  font-size: 1.5rem;
+}
+
+.diagram-center span:last-child {
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.diagram-nodes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.diagram-node {
+  text-align: center;
+  padding: 1rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: rgba(245,236,215,0.02);
+  border: 1px solid rgba(245,236,215,0.05);
+  transition: all 0.3s;
+}
+
+.diagram-node:hover {
+  background: rgba(196,98,45,0.08);
+  border-color: rgba(196,98,45,0.2);
+  transform: scale(1.05);
+}
+
+.diagram-node-icon {
+  font-size: 1.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.diagram-node-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ============================================
+   ARCHITECTURE SECTION
+   ============================================ */
+#arquitetura {
+  background: var(--bg-secondary);
+}
+
+.arch-diagram {
+  margin-top: 3rem;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 3rem 2rem;
+  overflow-x: auto;
+}
+
+.arch-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-width: 700px;
+}
+
+.arch-layer {
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  position: relative;
+}
+
+.arch-layer-label {
+  position: absolute;
+  top: -10px;
+  left: 1.5rem;
+  background: var(--bg-secondary);
+  padding: 0 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--terracota);
+}
+
+.arch-layer.input {
+  border: 1px solid rgba(212,133,106,0.2);
+  background: rgba(212,133,106,0.03);
+}
+
+.arch-layer.input .arch-layer-label { color: var(--accent-rose); }
+
+.arch-layer.orchestration {
+  border: 1px solid rgba(196,98,45,0.2);
+  background: rgba(196,98,45,0.03);
+}
+
+.arch-layer.processing {
+  border: 1px solid rgba(160,113,79,0.2);
+  background: rgba(160,113,79,0.03);
+}
+
+.arch-layer.processing .arch-layer-label { color: var(--caramelo); }
+
+.arch-layer.agents {
+  border: 1px solid rgba(74,103,65,0.2);
+  background: rgba(74,103,65,0.03);
+}
+
+.arch-layer.agents .arch-layer-label { color: var(--verde-cerrado); }
+
+.arch-layer.output {
+  border: 1px solid rgba(196,98,45,0.2);
+  background: rgba(196,98,45,0.03);
+}
+
+.arch-layer.output .arch-layer-label { color: var(--terracota); }
+
+.arch-items {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.arch-item {
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-sm);
+  background: rgba(245,236,215,0.05);
+  border: 1px solid rgba(245,236,215,0.08);
+  font-size: 0.8rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.arch-item:hover {
+  background: rgba(245,236,215,0.08);
+  transform: translateY(-2px);
+}
+
+.arch-item .arch-icon {
+  font-size: 1rem;
+}
+
+.arch-arrows {
+  display: flex;
+  justify-content: center;
+  margin: -0.5rem 0;
+}
+
+.arch-arrow {
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  animation: float 2s ease-in-out infinite;
+}
+
+/* ============================================
+   CAPABILITIES SECTION
+   ============================================ */
+#capacidades {
+  position: relative;
+}
+
+.capabilities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.capability-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all 0.4s ease;
+  cursor: pointer;
+}
+
+.capability-card:hover {
+  border-color: rgba(196,98,45,0.3);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-glow-terracota);
+}
+
+.capability-card-header {
+  padding: 1.75rem 1.75rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.capability-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.capability-icon.terracota { background: rgba(196,98,45,0.15); }
+.capability-icon.verde { background: rgba(74,103,65,0.15); }
+.capability-icon.caramelo { background: rgba(160,113,79,0.15); }
+.capability-icon.rose { background: rgba(212,133,106,0.15); }
+.capability-icon.creme { background: rgba(245,236,215,0.1); }
+
+.capability-card-header h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.capability-agent {
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: var(--terracota);
+  background: rgba(196,98,45,0.1);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.capability-card-body {
+  padding: 0 1.75rem 1.75rem;
+}
+
+.capability-card-body p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.capability-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.capability-features li {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.capability-features li::before {
+  content: '✓';
+  color: var(--verde-cerrado);
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+/* ============================================
+   USE CASES SECTION
+   ============================================ */
+#casos {
+  background: var(--bg-secondary);
+}
+
+.cases-grid {
+  display: grid;
+  gap: 2rem;
+  margin-top: 3rem;
+}
+
+.case-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  transition: all 0.3s;
+}
+
+.case-card:hover {
+  border-color: rgba(196,98,45,0.2);
+  box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 768px) {
+  .case-card { grid-template-columns: 1fr; }
+}
+
+.case-before-after {
+  display: flex;
+  gap: 1rem;
+}
+
+.case-before, .case-after {
+  flex: 1;
+  padding: 1.25rem;
+  border-radius: var(--radius-sm);
+}
+
+.case-before {
+  background: rgba(196,98,45,0.05);
+  border: 1px solid rgba(196,98,45,0.15);
+}
+
+.case-after {
+  background: rgba(74,103,65,0.05);
+  border: 1px solid rgba(74,103,65,0.15);
+}
+
+.case-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.75rem;
+}
+
+.case-before .case-label { color: var(--terracota); }
+.case-after .case-label { color: var(--verde-cerrado); }
+
+.case-metric {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+
+.case-before .case-metric { color: var(--terracota); }
+.case-after .case-metric { color: var(--verde-cerrado); }
+
+.case-metric-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.case-info h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.case-info p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.case-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  background: rgba(196,98,45,0.1);
+  color: var(--terracota);
+  border: 1px solid rgba(196,98,45,0.2);
+}
+
+/* ============================================
+   ROADMAP SECTION
+   ============================================ */
+#roadmap {
+  position: relative;
+}
+
+.roadmap-timeline {
+  margin-top: 3rem;
+  position: relative;
+  padding-left: 2rem;
+}
+
+.roadmap-timeline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 15px;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--terracota), var(--verde-cerrado), var(--caramelo));
+  border-radius: 2px;
+}
+
+.roadmap-item {
+  position: relative;
+  padding: 0 0 2.5rem 2rem;
+}
+
+.roadmap-item:last-child { padding-bottom: 0; }
+
+.roadmap-dot {
+  position: absolute;
+  left: -2rem;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid;
+  background: var(--bg-primary);
+  z-index: 2;
+}
+
+.roadmap-item.done .roadmap-dot {
+  border-color: var(--verde-cerrado);
+  background: var(--verde-cerrado);
+  box-shadow: 0 0 12px rgba(74,103,65,0.4);
+}
+
+.roadmap-item.progress .roadmap-dot {
+  border-color: var(--terracota);
+  background: var(--terracota);
+  box-shadow: 0 0 12px rgba(196,98,45,0.4);
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.roadmap-item.planned .roadmap-dot {
+  border-color: var(--text-muted);
+}
+
+.roadmap-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  transition: all 0.3s;
+}
+
+.roadmap-card:hover {
+  background: var(--bg-card-hover);
+  transform: translateX(4px);
+}
+
+.roadmap-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 100px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+}
+
+.roadmap-item.done .roadmap-status {
+  background: rgba(74,103,65,0.15);
+  color: var(--verde-cerrado);
+}
+
+.roadmap-item.progress .roadmap-status {
+  background: rgba(196,98,45,0.15);
+  color: var(--terracota);
+}
+
+.roadmap-item.planned .roadmap-status {
+  background: rgba(138,122,102,0.15);
+  color: var(--text-muted);
+}
+
+.roadmap-card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.roadmap-card p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.roadmap-tags {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+
+.roadmap-tag {
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: rgba(245,236,215,0.05);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* ============================================
+   ROI SECTION
+   ============================================ */
+#roi {
+  background: var(--bg-secondary);
+}
+
+.roi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.roi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.roi-card:hover {
+  border-color: rgba(74,103,65,0.3);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-glow-verde);
+}
+
+.roi-card-icon {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+.roi-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.roi-value.verde {
+  color: var(--verde-cerrado);
+}
+
+.roi-value.terracota {
+  color: var(--terracota);
+}
+
+.roi-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.roi-detail {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Cost comparison */
+.cost-comparison {
+  margin-top: 3rem;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+}
+
+.cost-comparison h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.cost-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.cost-bar-item {
+  display: grid;
+  grid-template-columns: 160px 1fr 100px;
+  align-items: center;
+  gap: 1rem;
+}
+
+@media (max-width: 600px) {
+  .cost-bar-item {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cost-bar-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cost-bar-track {
+  height: 32px;
+  background: rgba(245,236,215,0.03);
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cost-bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: width 1.5s ease;
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: white;
+  width: 0;
+}
+
+.cost-bar-fill.before {
+  background: linear-gradient(135deg, #C4622D, #A0714F);
+}
+
+.cost-bar-fill.after {
+  background: var(--gradient-verde);
+}
+
+.cost-bar-value {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ============================================
+   CTA SECTION
+   ============================================ */
+#cta {
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+#cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(196,98,45,0.08), transparent 70%);
+}
+
+.cta-content {
+  position: relative;
+  z-index: 2;
+}
+
+.cta-title {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+
+.cta-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin-bottom: 2.5rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cta-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+  text-align: left;
+}
+
+.cta-step {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.cta-step:hover {
+  border-color: rgba(196,98,45,0.3);
+  transform: translateY(-2px);
+}
+
+.cta-step-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--gradient-terracota);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  color: white;
+}
+
+.cta-step h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.cta-step p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+footer {
+  padding: 3rem 2rem;
+  text-align: center;
+  border-top: 1px solid var(--glass-border);
+  background: var(--bg-secondary);
+}
+
+.footer-logo {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.footer-company {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.footer-social {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.footer-year {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 1rem;
+}
+
+/* ============================================
+   COUNTER ANIMATION
+   ============================================ */
+.counter {
+  display: inline;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 600px) {
+  section { padding: 4rem 1.25rem; }
+  .hero-stats { gap: 1.5rem; }
+  .hero-stat-value { font-size: 2rem; }
+  .capabilities-grid { grid-template-columns: 1fr; }
+  .cost-comparison { padding: 1.5rem; }
+  .arch-diagram { padding: 1.5rem 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================
+     NAVIGATION
+     ============================================ -->
+<nav id="mainNav">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-icon">🌿</div>
+      Maux OS — Mainu
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#hero">Inicio</a></li>
+      <li><a href="#problemas">Desafios</a></li>
+      <li><a href="#solucao">Solucao</a></li>
+      <li><a href="#arquitetura">Arquitetura</a></li>
+      <li><a href="#capacidades">Capacidades</a></li>
+      <li><a href="#casos">Casos de Uso</a></li>
+      <li><a href="#roi">ROI</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+      <li><a href="#cta">Proximos Passos</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================
+     HERO
+     ============================================ -->
+<section id="hero">
+  <div class="hero-bg">
+    <div class="hero-grid"></div>
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Estrategista Digital Ativo — 24/7
+    </div>
+    <h1 class="hero-title">
+      <span class="highlight">Maux OS</span><br>
+      A Inteligencia por Tras<br>da Mainu 🌸
+    </h1>
+    <p class="hero-quote">"Casa com alma nao se compra. Se cria."</p>
+    <p class="hero-tagline">
+      Inteligencia artificial construida para uma marca artesanal brasileira.
+      Agentes especializados em marketing, financeiro, pesquisa e estrategia —
+      tudo trabalhando em paralelo para transformar fragrancias feitas a mao em um negocio escalavel.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-value"><span class="counter" data-target="7">0</span></div>
+        <div class="hero-stat-label">Agentes IA</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value verde">24/7</div>
+        <div class="hero-stat-label">Disponibilidade</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value"><span class="counter" data-target="3">0</span></div>
+        <div class="hero-stat-label">Posts/Semana</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value verde">15min</div>
+        <div class="hero-stat-label">Calendario Editorial</div>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <a href="#capacidades" class="btn btn-primary">Ver Capacidades →</a>
+      <a href="#casos" class="btn btn-secondary">Casos de Uso Reais</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     PROBLEMAS
+     ============================================ -->
+<section id="problemas">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge caramelo">⚠ Diagnostico</span>
+      <h2 class="section-title">Os desafios de uma marca artesanal em 2026</h2>
+      <p class="section-subtitle">
+        Sem estrategia digital, sem dados e sem tempo — o cenario comum de marcas
+        artesanais que ainda nao descobriram o poder da inteligencia artificial.
+      </p>
+    </div>
+    <div class="problems-grid">
+      <div class="problem-card fade-in">
+        <div class="problem-icon">📅</div>
+        <h3>Calendario Editorial Inexistente</h3>
+        <p>Sem estrategia de conteudo, sem calendario, posts esporadicos. Instagram parado ha 3 meses — a marca perde relevancia a cada dia sem presenca online.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">✍️</div>
+        <h3>Copy Generico e Sem Identidade</h3>
+        <p>Textos sem personalidade de marca, sem tom de voz definido, sem storytelling. As legendas nao conectam com o publico e nao convertem em vendas.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">💰</div>
+        <h3>Precificacao no Feeling</h3>
+        <p>Sem analise real de custo de producao, margem e precos de mercado. Risco de vender abaixo do custo ou perder competitividade por preco alto demais.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">🔀</div>
+        <h3>Sem Funil de Vendas</h3>
+        <p>Instagram sem estrategia de conversao para WhatsApp. Seguidores nao viram leads, leads nao viram clientes. Zero rastreamento da jornada de compra.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">📈</div>
+        <h3>Crescimento Estagnado</h3>
+        <p>153 seguidores no Instagram sem estrategia de crescimento. Sem hashtags otimizadas, sem horarios de postagem, sem interacao planejada.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">🔍</div>
+        <h3>Zero Pesquisa de Mercado</h3>
+        <p>Nao sabe quem sao os concorrentes, onde estao as tendencias de fragrancia, quais nichos estao crescendo. Decisoes tomadas no escuro.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">📋</div>
+        <h3>Fiscal Reativo e Manual</h3>
+        <p>Obrigacoes MEI/CNPJ controladas manualmente. Risco de estourar limite de faturamento sem perceber. Sem planejamento tributario.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">🎨</div>
+        <h3>Branding Sem Guidelines</h3>
+        <p>Identidade visual sem documentacao formal. Paleta, tom de voz e posicionamento existem na cabeca da fundadora mas nao estao sistematizados.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     SOLUCAO
+     ============================================ -->
+<section id="solucao">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge">🌿 A Solucao</span>
+      <h2 class="section-title">Maux OS: Estrategia que Executa</h2>
+      <p class="section-subtitle">
+        Um sistema operacional de IA construido especificamente para a Mainu.
+        Nao e um chatbot — e uma equipe inteira de especialistas digitais trabalhando 24/7 pela sua marca.
+      </p>
+    </div>
+    <div class="solution-grid">
+      <div class="solution-text fade-in-left">
+        <h3>O que torna o Maux OS diferente para a Mainu</h3>
+        <p>
+          Enquanto ferramentas genericas oferecem respostas, o Maux OS executa. Cada agente
+          e especializado em um dominio — marketing, financeiro, pesquisa, fiscal — e
+          trabalha em paralelo, como uma equipe de consultores dedicados a sua marca artesanal.
+        </p>
+        <div class="solution-features">
+          <div class="solution-feature">
+            <div class="solution-feature-icon terracota">🧠</div>
+            <div>
+              <h4>Analise Estrategica Multi-Perspectiva</h4>
+              <p>4 squads de cerebros ja analisaram a Mainu — posicionamento, mercado, competidores e oportunidades</p>
+            </div>
+          </div>
+          <div class="solution-feature">
+            <div class="solution-feature-icon verde">📱</div>
+            <div>
+              <h4>Do Instagram ao WhatsApp</h4>
+              <p>Calendario editorial, copy otimizado e funil de vendas integrado — do follow ate a compra</p>
+            </div>
+          </div>
+          <div class="solution-feature">
+            <div class="solution-feature-icon caramelo">✨</div>
+            <div>
+              <h4>DNA Artesanal Preservado</h4>
+              <p>IA que entende e amplifica a essencia da marca — cerrado mineiro, feito a mao, founder-led</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="solution-diagram fade-in-right">
+        <div class="diagram-wrapper">
+          <div class="diagram-center" style="animation: float 6s ease-in-out infinite;">
+            <span>🌿</span>
+            <span>MAINU</span>
+          </div>
+          <div class="diagram-nodes">
+            <div class="diagram-node">
+              <div class="diagram-node-icon">📱</div>
+              <div class="diagram-node-label">Marketing</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">💰</div>
+              <div class="diagram-node-label">Financeiro</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">🔬</div>
+              <div class="diagram-node-label">Pesquisa</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">🧠</div>
+              <div class="diagram-node-label">Estrategia</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">📝</div>
+              <div class="diagram-node-label">Revisao</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">🧮</div>
+              <div class="diagram-node-label">Fiscal</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">📐</div>
+              <div class="diagram-node-label">Produtos</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">📚</div>
+              <div class="diagram-node-label">Knowledge</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">👑</div>
+              <div class="diagram-node-label">Maux Queen</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     ARQUITETURA
+     ============================================ -->
+<section id="arquitetura">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge caramelo">🏛️ Arquitetura</span>
+      <h2 class="section-title">ClawCore — Como Funciona para a Mainu</h2>
+      <p class="section-subtitle">
+        Arquitetura modular: entrada multicanal, orquestracao inteligente,
+        processamento pesado e agentes especializados para fragrancia artesanal.
+      </p>
+    </div>
+
+    <div class="arch-diagram fade-in">
+      <div class="arch-layers">
+        <!-- Input Layer -->
+        <div class="arch-layer input">
+          <span class="arch-layer-label">Canais de Entrada</span>
+          <div class="arch-items">
+            <div class="arch-item"><span class="arch-icon">📱</span> WhatsApp</div>
+            <div class="arch-item"><span class="arch-icon">📸</span> Instagram</div>
+            <div class="arch-item"><span class="arch-icon">💬</span> iMessage</div>
+            <div class="arch-item"><span class="arch-icon">✈️</span> Telegram</div>
+            <div class="arch-item"><span class="arch-icon">🛒</span> Omie.Hub</div>
+          </div>
+        </div>
+
+        <div class="arch-arrows"><span class="arch-arrow">↓</span></div>
+
+        <!-- Orchestration Layer -->
+        <div class="arch-layer orchestration">
+          <span class="arch-layer-label">Orquestracao — Maux Queen</span>
+          <div class="arch-items">
+            <div class="arch-item"><span class="arch-icon">👑</span> tales-aux (Maux Queen)</div>
+            <div class="arch-item"><span class="arch-icon">🔀</span> Routing Rules</div>
+            <div class="arch-item"><span class="arch-icon">🧠</span> LanceDB Memory</div>
+            <div class="arch-item"><span class="arch-icon">🛡️</span> dont-hack-me</div>
+            <div class="arch-item"><span class="arch-icon">🏷️</span> Namespace: Mainu</div>
+          </div>
+        </div>
+
+        <div class="arch-arrows"><span class="arch-arrow">↓ ↑</span></div>
+
+        <!-- Processing Layer -->
+        <div class="arch-layer processing">
+          <span class="arch-layer-label">Motor Pesado — Claude Code Max</span>
+          <div class="arch-items">
+            <div class="arch-item"><span class="arch-icon">⚡</span> 10 Sub-Agents</div>
+            <div class="arch-item"><span class="arch-icon">📐</span> 1M Tokens Contexto</div>
+            <div class="arch-item"><span class="arch-icon">📊</span> Analises Profundas</div>
+            <div class="arch-item"><span class="arch-icon">📄</span> PDFs / Relatorios</div>
+            <div class="arch-item"><span class="arch-icon">💲</span> Custo Fixo ($200/mes)</div>
+          </div>
+        </div>
+
+        <div class="arch-arrows"><span class="arch-arrow">↓</span></div>
+
+        <!-- Agents Layer -->
+        <div class="arch-layer agents">
+          <span class="arch-layer-label">Agentes Especializados da Mainu</span>
+          <div class="arch-items">
+            <div class="arch-item"><span class="arch-icon">📱</span> tales-marketing</div>
+            <div class="arch-item"><span class="arch-icon">💰</span> tales-finance</div>
+            <div class="arch-item"><span class="arch-icon">🧠</span> tales-cerebros</div>
+            <div class="arch-item"><span class="arch-icon">🔬</span> tales-research</div>
+            <div class="arch-item"><span class="arch-icon">🧮</span> tales-contador</div>
+            <div class="arch-item"><span class="arch-icon">📝</span> tales-reviewer</div>
+            <div class="arch-item"><span class="arch-icon">📐</span> tales-spec</div>
+          </div>
+        </div>
+
+        <div class="arch-arrows"><span class="arch-arrow">↓</span></div>
+
+        <!-- Output Layer -->
+        <div class="arch-layer output">
+          <span class="arch-layer-label">Saidas e Resultados</span>
+          <div class="arch-items">
+            <div class="arch-item"><span class="arch-icon">📅</span> Calendario Editorial</div>
+            <div class="arch-item"><span class="arch-icon">✍️</span> Copy Instagram</div>
+            <div class="arch-item"><span class="arch-icon">💰</span> Precificacao</div>
+            <div class="arch-item"><span class="arch-icon">📊</span> Pesquisa Mercado</div>
+            <div class="arch-item"><span class="arch-icon">🧮</span> Controle Fiscal</div>
+            <div class="arch-item"><span class="arch-icon">📋</span> Brand Guidelines</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     CAPACIDADES
+     ============================================ -->
+<section id="capacidades">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge verde">🌸 Capacidades</span>
+      <h2 class="section-title">5 Modulos para a Mainu</h2>
+      <p class="section-subtitle">
+        Cada modulo e operado por um ou mais agentes especializados.
+        Todos funcionam em paralelo, colaborando para fazer a marca crescer.
+      </p>
+    </div>
+    <div class="capabilities-grid">
+      <!-- 1. Marketing -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon terracota">📱</div>
+          <div>
+            <h3>Marketing & Conteudo Instagram</h3>
+            <span class="capability-agent">tales-marketing</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Estrategia completa de Instagram: calendario editorial, copy com identidade de marca, horarios otimizados e estrategia de hashtags para fragrancia artesanal.</p>
+          <ul class="capability-features">
+            <li>Calendario editorial 4 semanas a frente</li>
+            <li>Copy com tom de voz Mainu (Cuidadora + Criadora)</li>
+            <li>20 ganchos de conteudo prontos</li>
+            <li>Hashtags otimizadas por nicho</li>
+            <li>Horarios de postagem baseados em dados</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 2. Financeiro -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon verde">💰</div>
+          <div>
+            <h3>Analise Financeira & Precificacao</h3>
+            <span class="capability-agent">tales-finance</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Analise completa de custos de producao, margem de lucro e precificacao competitiva. Do insumo ao preco final com dados reais de mercado.</p>
+          <ul class="capability-features">
+            <li>Custo real de producao por produto</li>
+            <li>Margem de lucro calculada automaticamente</li>
+            <li>Comparativo com precos de mercado</li>
+            <li>Simulacao de cenarios (desconto, lote, atacado)</li>
+            <li>Relatorio de viabilidade por colecao</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3. Pesquisa -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon caramelo">🔬</div>
+          <div>
+            <h3>Pesquisa de Mercado & Tendencias</h3>
+            <span class="capability-agent">tales-research</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Mapeamento de concorrentes, tendencias de fragrancia, nichos em crescimento e oportunidades de mercado para marcas artesanais brasileiras.</p>
+          <ul class="capability-features">
+            <li>Mapeamento de 10+ concorrentes diretos</li>
+            <li>Tendencias de fragrancia sazonais</li>
+            <li>Gaps de mercado identificados</li>
+            <li>Analise de posicionamento vs. competidores</li>
+            <li>Relatorios semanais automatizados</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 4. Fiscal -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon rose">🧮</div>
+          <div>
+            <h3>Planejamento Fiscal MEI/CNPJ</h3>
+            <span class="capability-agent">tales-contador</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Monitoramento fiscal proativo com alertas de faturamento MEI, obrigacoes tributarias e planejamento para transicao quando necessario.</p>
+          <ul class="capability-features">
+            <li>Alerta de limite MEI (R$ 81.000/ano)</li>
+            <li>Monitoramento de faturamento mensal</li>
+            <li>Obrigacoes tributarias em dia</li>
+            <li>Integracao futura com Omie.Hub</li>
+            <li>Planejamento de transicao MEI → ME</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 5. Branding & Estrategia -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon creme">🧠</div>
+          <div>
+            <h3>Estrategia & Branding</h3>
+            <span class="capability-agent">tales-cerebros + tales-reviewer</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Analise estrategica multi-perspectiva com 4 squads de cerebros. Revisao de toda comunicacao antes de publicar. Brand guidelines formalizados.</p>
+          <ul class="capability-features">
+            <li>4 squads de analise estrategica</li>
+            <li>Revisao de copy antes de publicar</li>
+            <li>Brand guidelines documentados</li>
+            <li>Tom de voz consistente em todos os canais</li>
+            <li>A/B testing de comunicacao</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agents Map -->
+    <div class="fade-in" style="margin-top:4rem">
+      <h3 style="font-size:1.3rem;font-weight:700;margin-bottom:1.5rem">🌿 Mapa de Agentes da Mainu</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem">
+        <div style="background:var(--bg-card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:1.5rem">
+          <h4 style="font-size:0.9rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:8px">👑 Nucleo de Coordenacao</h4>
+          <div style="display:flex;flex-direction:column;gap:0.5rem">
+            <div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-radius:var(--radius-sm);background:rgba(245,236,215,0.02);border:1px solid rgba(245,236,215,0.04);font-size:0.8rem">
+              <span style="font-family:var(--font-mono);font-weight:600;font-size:0.72rem;color:var(--terracota)">tales-aux</span>
+              <span style="color:var(--text-muted);font-size:0.72rem">— Maux Queen, coordenacao geral</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-radius:var(--radius-sm);background:rgba(245,236,215,0.02);border:1px solid rgba(245,236,215,0.04);font-size:0.8rem">
+              <span style="font-family:var(--font-mono);font-weight:600;font-size:0.72rem;color:var(--terracota)">tales-cerebros</span>
+              <span style="color:var(--text-muted);font-size:0.72rem">— Analise estrategica multi-perspectiva</span>
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:1.5rem">
+          <h4 style="font-size:0.9rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:8px">📱 Marketing & Conteudo</h4>
+          <div style="display:flex;flex-direction:column;gap:0.5rem">
+            <div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-radius:var(--radius-sm);background:rgba(245,236,215,0.02);border:1px solid rgba(245,236,215,0.04);font-size:0.8rem">
+              <span style="font-family:var(--font-mono);font-weight:600;font-size:0.72rem;color:var(--terracota)">tales-marketing</span>
+              <span style="color:var(--text-muted);font-size:0.72rem">— Instagram, calendario, copy</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-radius:var(--radius-sm);background:rgba(245,236,215,0.02);border:1px solid rgba(245,236,215,0.04);font-size:0.8rem">
+              <span style="font-family:var(--font-mono);font-weight:600;font-size:0.72rem;color:var(--terracota)">tales-reviewer</span>
+              <span style="color:var(--text-muted);font-size:0.72rem">— Revisao de textos e comunicacao</span>
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:1.5rem">
+          <h4 style="font-size:0.9rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:8px">💰 Financeiro & Pesquisa</h4>
+          <div style="display:flex;flex-direction:column;gap:0.5rem">
+            <div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-radius:var(--radius-sm);background:rgba(245,236,215,0.02);border:1px solid rgba(245,236,215,0.04);font-size:0.8rem">
+              <span style="font-family:var(--font-mono);font-weight:600;font-size:0.72rem;color:var(--terracota)">tales-finance</span>
+              <span style="color:var(--text-muted);font-size:0.72rem">— Custos, precificacao, margem</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-radius:var(--radius-sm);background:rgba(245,236,215,0.02);border:1px solid rgba(245,236,215,0.04);font-size:0.8rem">
+              <span style="font-family:var(--font-mono);font-weight:600;font-size:0.72rem;color:var(--terracota)">tales-research</span>
+              <span style="color:var(--text-muted);font-size:0.72rem">— Mercado, concorrentes, tendencias</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-radius:var(--radius-sm);background:rgba(245,236,215,0.02);border:1px solid rgba(245,236,215,0.04);font-size:0.8rem">
+              <span style="font-family:var(--font-mono);font-weight:600;font-size:0.72rem;color:var(--terracota)">tales-contador</span>
+              <span style="color:var(--text-muted);font-size:0.72rem">— MEI, fiscal, obrigacoes tributarias</span>
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--glass-border);border-radius:var(--radius);padding:1.5rem">
+          <h4 style="font-size:0.9rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:8px">📐 Produto & Conhecimento</h4>
+          <div style="display:flex;flex-direction:column;gap:0.5rem">
+            <div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-radius:var(--radius-sm);background:rgba(245,236,215,0.02);border:1px solid rgba(245,236,215,0.04);font-size:0.8rem">
+              <span style="font-family:var(--font-mono);font-weight:600;font-size:0.72rem;color:var(--terracota)">tales-spec</span>
+              <span style="color:var(--text-muted);font-size:0.72rem">— Briefings de colecao, produto</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-radius:var(--radius-sm);background:rgba(245,236,215,0.02);border:1px solid rgba(245,236,215,0.04);font-size:0.8rem">
+              <span style="font-family:var(--font-mono);font-weight:600;font-size:0.72rem;color:var(--terracota)">tales-knowledge</span>
+              <span style="color:var(--text-muted);font-size:0.72rem">— Base de conhecimento vetorial da marca</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     CASOS DE USO
+     ============================================ -->
+<section id="casos">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge verde">✨ Casos de Uso</span>
+      <h2 class="section-title">Na Pratica: Mainu com Maux OS</h2>
+      <p class="section-subtitle">
+        Cenarios reais que demonstram o impacto direto do Maux OS
+        no dia a dia de uma marca artesanal de fragrancias.
+      </p>
+    </div>
+    <div class="cases-grid">
+      <!-- Caso 1: Calendario -->
+      <div class="case-card fade-in">
+        <div class="case-info">
+          <h3>🌸 Calendario Editorial de Pascoa</h3>
+          <p>
+            Em 15 minutos, tales-marketing + tales-cerebros gera 4 semanas de posts
+            com captions, horarios otimizados, estrategia de hashtag e storytelling
+            alinhado ao DNA da marca.
+          </p>
+          <span class="case-tag">📱 tales-marketing + tales-cerebros</span>
+        </div>
+        <div class="case-before-after">
+          <div class="case-before">
+            <div class="case-label">❌ Antes</div>
+            <div class="case-metric">1 dia</div>
+            <div class="case-metric-label">Trabalho manual sem estrategia</div>
+          </div>
+          <div class="case-after">
+            <div class="case-label">✅ Com Maux OS</div>
+            <div class="case-metric">15min</div>
+            <div class="case-metric-label">4 semanas de conteudo pronto</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Caso 2: Precificacao -->
+      <div class="case-card fade-in">
+        <div class="case-info">
+          <h3>💰 Precificacao de Nova Colecao</h3>
+          <p>
+            tales-finance analisa custo de insumos (essencias, frascos, rotulos) +
+            margem desejada + preco de mercado e entrega precificacao completa com
+            cenarios de desconto e atacado.
+          </p>
+          <span class="case-tag">💰 tales-finance + tales-research</span>
+        </div>
+        <div class="case-before-after">
+          <div class="case-before">
+            <div class="case-label">❌ Antes</div>
+            <div class="case-metric">Feeling</div>
+            <div class="case-metric-label">Planilha manual + intuicao</div>
+          </div>
+          <div class="case-after">
+            <div class="case-label">✅ Com Maux OS</div>
+            <div class="case-metric">10min</div>
+            <div class="case-metric-label">Analise completa com margem real</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Caso 3: Concorrentes -->
+      <div class="case-card fade-in">
+        <div class="case-info">
+          <h3>🔍 Analise de Concorrentes</h3>
+          <p>
+            tales-research mapeia 10 marcas artesanais concorrentes, identifica gaps
+            e oportunidades de posicionamento. Descobre nichos inexplorados e tendencias
+            de fragrancia para o proximo trimestre.
+          </p>
+          <span class="case-tag">🔬 tales-research</span>
+        </div>
+        <div class="case-before-after">
+          <div class="case-before">
+            <div class="case-label">❌ Antes</div>
+            <div class="case-metric">Nunca</div>
+            <div class="case-metric-label">Analise nunca era feita</div>
+          </div>
+          <div class="case-after">
+            <div class="case-label">✅ Com Maux OS</div>
+            <div class="case-metric">Semanal</div>
+            <div class="case-metric-label">Monitoramento automatico</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Caso 4: Copy -->
+      <div class="case-card fade-in">
+        <div class="case-info">
+          <h3>✍️ Copy para Lancamento de Produto</h3>
+          <p>
+            tales-reviewer + tales-cerebros revisam e refinam todos os textos antes
+            de publicar. Tom de voz consistente, storytelling envolvente e CTA
+            otimizado para conversao WhatsApp.
+          </p>
+          <span class="case-tag">📝 tales-reviewer + tales-cerebros</span>
+        </div>
+        <div class="case-before-after">
+          <div class="case-before">
+            <div class="case-label">❌ Antes</div>
+            <div class="case-metric">30min</div>
+            <div class="case-metric-label">Por legenda, sem revisao</div>
+          </div>
+          <div class="case-after">
+            <div class="case-label">✅ Com Maux OS</div>
+            <div class="case-metric">3min</div>
+            <div class="case-metric-label">Copy revisado + on-brand</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Caso 5: Fiscal -->
+      <div class="case-card fade-in">
+        <div class="case-info">
+          <h3>🧮 Planejamento Fiscal MEI</h3>
+          <p>
+            tales-contador monitora faturamento mensal e alerta antes de estourar
+            o limite MEI (R$ 81.000/ano). Calcula projecao e recomenda momento
+            ideal de transicao para ME.
+          </p>
+          <span class="case-tag">🧮 tales-contador</span>
+        </div>
+        <div class="case-before-after">
+          <div class="case-before">
+            <div class="case-label">❌ Antes</div>
+            <div class="case-metric">Risco</div>
+            <div class="case-metric-label">Surpresa fiscal constante</div>
+          </div>
+          <div class="case-after">
+            <div class="case-label">✅ Com Maux OS</div>
+            <div class="case-metric">Zero</div>
+            <div class="case-metric-label">Alertas automaticos + projecao</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     ROI
+     ============================================ -->
+<section id="roi">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge verde">📈 ROI e Impacto</span>
+      <h2 class="section-title">Numeros que Falam</h2>
+      <p class="section-subtitle">
+        Impacto mensuravel do Maux OS na Mainu — de uma conta parada
+        para uma estrategia digital completa.
+      </p>
+    </div>
+    <div class="roi-grid">
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">📅</div>
+        <div class="roi-value verde"><span class="counter" data-target="96">0</span>%</div>
+        <div class="roi-label">Reducao no Tempo de Calendario</div>
+        <div class="roi-detail">De 1 dia inteiro para 15 minutos — 4 semanas de conteudo pronto</div>
+      </div>
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">✍️</div>
+        <div class="roi-value verde"><span class="counter" data-target="90">0</span>%</div>
+        <div class="roi-label">Mais Rapido no Copy</div>
+        <div class="roi-detail">De 30 minutos por legenda para 3 minutos com IA + revisao</div>
+      </div>
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">📱</div>
+        <div class="roi-value terracota"><span class="counter" data-target="3">0</span>x</div>
+        <div class="roi-label">Posts por Semana</div>
+        <div class="roi-detail">De 0 posts/semana (conta parada) para 3 posts otimizados</div>
+      </div>
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">🎯</div>
+        <div class="roi-value verde">1000+</div>
+        <div class="roi-label">Meta de Seguidores em 6 Meses</div>
+        <div class="roi-detail">De 153 seguidores para 1.000+ com estrategia consistente</div>
+      </div>
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">🔍</div>
+        <div class="roi-value terracota">∞→Semanal</div>
+        <div class="roi-label">Pesquisa de Mercado</div>
+        <div class="roi-detail">De nunca realizada para monitoramento semanal automatico</div>
+      </div>
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">💰</div>
+        <div class="roi-value verde">R$50-80</div>
+        <div class="roi-label">Custo Mensal Maux OS</div>
+        <div class="roi-detail">Fracao do ecossistema compartilhado — equivalente a 1 hora de consultoria</div>
+      </div>
+    </div>
+
+    <!-- Cost Comparison -->
+    <div class="cost-comparison fade-in">
+      <h3>Comparativo: Sem IA vs. Com Maux OS</h3>
+      <div class="cost-bars">
+        <div class="cost-bar-item">
+          <div class="cost-bar-label">Calendario Editorial</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill before" data-width="85">1 dia de trabalho</div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--terracota)">~8h</div>
+        </div>
+        <div class="cost-bar-item">
+          <div class="cost-bar-label" style="color:var(--verde-cerrado)">Calendario Editorial</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill after" data-width="3">15 min</div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--verde-cerrado)">15min</div>
+        </div>
+
+        <div class="cost-bar-item">
+          <div class="cost-bar-label">Copy por Legenda</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill before" data-width="35">Manual + sem revisao</div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--terracota)">30min</div>
+        </div>
+        <div class="cost-bar-item">
+          <div class="cost-bar-label" style="color:var(--verde-cerrado)">Copy por Legenda</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill after" data-width="4">IA + revisao</div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--verde-cerrado)">3min</div>
+        </div>
+
+        <div class="cost-bar-item">
+          <div class="cost-bar-label">Pesquisa Mercado</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill before" data-width="0"></div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--terracota)">Nunca</div>
+        </div>
+        <div class="cost-bar-item">
+          <div class="cost-bar-label" style="color:var(--verde-cerrado)">Pesquisa Mercado</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill after" data-width="15">Automatica</div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--verde-cerrado)">Semanal</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--glass-border)">
+        <div style="display:flex;justify-content:center;gap:3rem;flex-wrap:wrap">
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Antes</div>
+            <div style="font-size:2rem;font-weight:800;color:var(--terracota)">0 posts</div>
+            <div style="font-size:0.75rem;color:var(--text-muted)">Conta parada</div>
+          </div>
+          <div style="display:flex;align-items:center;font-size:2rem;color:var(--text-muted)">→</div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Depois</div>
+            <div style="font-size:2rem;font-weight:800;color:var(--verde-cerrado)">3/semana</div>
+            <div style="font-size:0.75rem;color:var(--text-muted)">Conteudo estrategico</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Custo</div>
+            <div style="font-size:2rem;font-weight:800;color:var(--verde-cerrado)">R$50-80</div>
+            <div style="font-size:0.75rem;color:var(--text-muted)">/mes</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     ROADMAP
+     ============================================ -->
+<section id="roadmap">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge caramelo">🗺️ Roadmap</span>
+      <h2 class="section-title">O que ja esta pronto e o que vem a seguir</h2>
+      <p class="section-subtitle">
+        O Maux OS para a Mainu e real e ja esta rodando. Abaixo, o estado atual e o plano de evolucao.
+      </p>
+    </div>
+    <div class="roadmap-timeline">
+      <!-- Done items -->
+      <div class="roadmap-item done fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">✅ Concluido</span>
+          <h3>Maux OS Rodando + Agentes Configurados</h3>
+          <p>Sistema operacional ativo no Mac Mini dedicado. tales-marketing configurado, brand brief criado, estrategia cerebros v2 pronta para a Mainu.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">OpenClaw</span>
+            <span class="roadmap-tag">tales-marketing</span>
+            <span class="roadmap-tag">Brand Brief</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item done fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">✅ Concluido</span>
+          <h3>Calendario Editorial 4 Semanas + 20 Ganchos</h3>
+          <p>Calendario editorial completo com 4 semanas de conteudo planejado. 20 ganchos de copy prontos para uso. Estrategia de hashtags e horarios definidos.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Calendario</span>
+            <span class="roadmap-tag">20 ganchos</span>
+            <span class="roadmap-tag">Hashtags</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item done fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">✅ Concluido</span>
+          <h3>Estrategia Cerebros v2 — 4 Squads</h3>
+          <p>Analise estrategica multi-perspectiva completa. Posicionamento, mercado, competidores e oportunidades mapeados. Arquetipo Cuidadora + Criadora validado.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Cerebros</span>
+            <span class="roadmap-tag">4 Squads</span>
+            <span class="roadmap-tag">Posicionamento</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- In Progress -->
+      <div class="roadmap-item progress fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">🔄 Em Andamento</span>
+          <h3>Reativacao do Instagram @mainuoficial</h3>
+          <p>Conta parada ha 3 meses sendo reativada com o primeiro lote de conteudo estrategico. Bio otimizada, destaques organizados, primeiro post agendado.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Instagram</span>
+            <span class="roadmap-tag">@mainuoficial</span>
+            <span class="roadmap-tag">Reativacao</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Planned -->
+      <div class="roadmap-item planned fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">📋 Planejado</span>
+          <h3>Integracao Omie.Hub → tales-contador</h3>
+          <p>Monitoramento fiscal automatico com integracao ao ERP Omie.Hub. Alertas de faturamento MEI e obrigacoes tributarias em dia.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Omie</span>
+            <span class="roadmap-tag">Fiscal</span>
+            <span class="roadmap-tag">MEI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item planned fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">📋 Planejado</span>
+          <h3>Analise de Concorrentes Recorrente</h3>
+          <p>Monitoramento mensal automatico de 10+ marcas artesanais concorrentes via tales-research. Relatorio com gaps e oportunidades.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Research</span>
+            <span class="roadmap-tag">Concorrentes</span>
+            <span class="roadmap-tag">Mensal</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item planned fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">📋 Planejado</span>
+          <h3>A/B Testing de Copy</h3>
+          <p>tales-reviewer + tales-cerebros testam variacoes de copy para identificar o que mais engaja. Aprendizado continuo baseado em metricas reais do Instagram.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">A/B Test</span>
+            <span class="roadmap-tag">Copy</span>
+            <span class="roadmap-tag">Metricas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item planned fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">📋 Planejado</span>
+          <h3>WhatsApp Business — Funil de Vendas</h3>
+          <p>Funil completo do Instagram ao WhatsApp com mensagens automatizadas, catalogo de produtos e acompanhamento pos-venda.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">WhatsApp</span>
+            <span class="roadmap-tag">Funil</span>
+            <span class="roadmap-tag">Vendas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     CTA
+     ============================================ -->
+<section id="cta">
+  <div class="container cta-content">
+    <div class="fade-in">
+      <span class="section-badge">🌿 Proximos Passos</span>
+      <h2 class="cta-title">O Maux OS ja esta rodando.<br>A Mainu esta pronta para crescer? 🌸</h2>
+      <p class="cta-subtitle">
+        A estrategia esta pronta, os agentes estao operacionais. O proximo passo e
+        executar e colher os resultados — do Instagram ao WhatsApp.
+      </p>
+    </div>
+    <div class="cta-steps fade-in">
+      <div class="cta-step">
+        <div class="cta-step-number">1</div>
+        <h4>Reativar o Instagram</h4>
+        <p>Publicar o primeiro lote de conteudo estrategico. Bio otimizada, destaques organizados, 3 posts por semana com calendario pronto.</p>
+      </div>
+      <div class="cta-step">
+        <div class="cta-step-number">2</div>
+        <h4>Crescer a Audiencia</h4>
+        <p>De 153 para 1.000+ seguidores em 6 meses com estrategia consistente de conteudo, hashtags e engajamento.</p>
+      </div>
+      <div class="cta-step">
+        <div class="cta-step-number">3</div>
+        <h4>Ativar o Funil WhatsApp</h4>
+        <p>Converter seguidores em clientes com funil Instagram → WhatsApp. Catalogo de produtos e atendimento personalizado.</p>
+      </div>
+      <div class="cta-step">
+        <div class="cta-step-number">4</div>
+        <h4>Escalar com Dados</h4>
+        <p>Usar metricas reais para otimizar: A/B testing de copy, horarios, tipos de conteudo. Pesquisa de mercado semanal guiando decisoes.</p>
+      </div>
+    </div>
+    <div style="margin-top:3rem" class="fade-in">
+      <a href="#hero" class="btn btn-primary" style="font-size:1.1rem;padding:1rem 2.5rem">
+        🌿 Maux OS — Ativo para a Mainu
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     FOOTER
+     ============================================ -->
+<footer>
+  <div class="footer-logo">🌿 Maux OS — Mainu</div>
+  <div class="footer-company">Mainu — Fragrancias Artesanais</div>
+  <div class="footer-company">Feito a mao em Minas Gerais 🏡</div>
+  <div class="footer-social">@mainuoficial</div>
+  <div class="footer-year">Tales Maux — 2026</div>
+</footer>
+
+<!-- ============================================
+     JAVASCRIPT
+     ============================================ -->
+<script>
+(function() {
+  'use strict';
+
+  // =============================================
+  // Navigation scroll effect
+  // =============================================
+  const nav = document.getElementById('mainNav');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const sections = document.querySelectorAll('section[id]');
+
+  window.addEventListener('scroll', function() {
+    if (window.scrollY > 50) {
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.remove('scrolled');
+    }
+
+    let current = '';
+    sections.forEach(function(section) {
+      const sectionTop = section.offsetTop - 100;
+      if (window.scrollY >= sectionTop) {
+        current = section.getAttribute('id');
+      }
+    });
+
+    navLinks.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) {
+        link.classList.add('active');
+      }
+    });
+  });
+
+  navLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      document.getElementById('navLinks').classList.remove('open');
+    });
+  });
+
+  // =============================================
+  // Intersection Observer for animations
+  // =============================================
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  };
+
+  const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+
+        const counters = entry.target.querySelectorAll('.counter');
+        counters.forEach(animateCounter);
+
+        const bars = entry.target.querySelectorAll('.cost-bar-fill');
+        bars.forEach(function(bar) {
+          const width = bar.getAttribute('data-width');
+          if (width) {
+            setTimeout(function() {
+              bar.style.width = width + '%';
+            }, 300);
+          }
+        });
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right, .scale-in').forEach(function(el) {
+    observer.observe(el);
+  });
+
+  // =============================================
+  // Counter animation
+  // =============================================
+  const animatedCounters = new Set();
+
+  function animateCounter(counter) {
+    if (animatedCounters.has(counter)) return;
+    animatedCounters.add(counter);
+
+    const target = parseInt(counter.getAttribute('data-target'));
+    const duration = 2000;
+    const startTime = performance.now();
+
+    function update(currentTime) {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(eased * target);
+
+      counter.textContent = current;
+
+      if (progress < 1) {
+        requestAnimationFrame(update);
+      }
+    }
+
+    requestAnimationFrame(update);
+  }
+
+  // =============================================
+  // Staggered card animations
+  // =============================================
+  document.querySelectorAll('.problems-grid, .capabilities-grid, .roi-grid, .cases-grid').forEach(function(grid) {
+    const cards = grid.children;
+    Array.from(cards).forEach(function(card, index) {
+      card.style.transitionDelay = (index * 0.08) + 's';
+    });
+  });
+
+  // =============================================
+  // Smooth scroll for anchor links
+  // =============================================
+  document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      var target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        var offsetTop = target.offsetTop - 64;
+        window.scrollTo({
+          top: offsetTop,
+          behavior: 'smooth'
+        });
+      }
+    });
+  });
+
+  // =============================================
+  // Parallax effect on hero orbs
+  // =============================================
+  window.addEventListener('mousemove', function(e) {
+    var x = (e.clientX / window.innerWidth - 0.5) * 20;
+    var y = (e.clientY / window.innerHeight - 0.5) * 20;
+
+    document.querySelectorAll('.hero-orb').forEach(function(orb, i) {
+      var factor = (i + 1) * 0.5;
+      orb.style.transform = 'translate(' + (x * factor) + 'px, ' + (y * factor) + 'px)';
+    });
+  });
+
+  // =============================================
+  // Capability cards expand on click (mobile)
+  // =============================================
+  if (window.innerWidth <= 768) {
+    document.querySelectorAll('.capability-card').forEach(function(card) {
+      var body = card.querySelector('.capability-card-body');
+      if (body) {
+        body.style.maxHeight = '0';
+        body.style.overflow = 'hidden';
+        body.style.transition = 'max-height 0.4s ease, padding 0.4s ease';
+        body.style.padding = '0 1.75rem';
+
+        card.querySelector('.capability-card-header').addEventListener('click', function() {
+          if (body.style.maxHeight === '0px' || body.style.maxHeight === '0') {
+            body.style.maxHeight = '500px';
+            body.style.padding = '0 1.75rem 1.75rem';
+          } else {
+            body.style.maxHeight = '0';
+            body.style.padding = '0 1.75rem';
+          }
+        });
+      }
+    });
+  }
+
+  // =============================================
+  // Animate hero on load
+  // =============================================
+  window.addEventListener('load', function() {
+    var heroContent = document.querySelector('.hero-content');
+    if (heroContent) {
+      heroContent.style.opacity = '0';
+      heroContent.style.transform = 'translateY(30px)';
+      heroContent.style.transition = 'opacity 1s ease, transform 1s ease';
+
+      setTimeout(function() {
+        heroContent.style.opacity = '1';
+        heroContent.style.transform = 'translateY(0)';
+      }, 200);
+    }
+
+    document.querySelectorAll('#hero .counter').forEach(function(counter) {
+      setTimeout(function() {
+        animateCounter(counter);
+      }, 1200);
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
